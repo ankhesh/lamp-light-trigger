@@ -1,8 +1,6 @@
 name: Outdoor light lamp trigger
 
 on:
-  schedule:
-    - cron: "*/5 * * * *"   # backup timer; cron-job.org is the main one
   workflow_dispatch:         # cron-job.org starts runs through this
 
 # During a GitHub outage, runs can sit waiting for a machine and then fail
