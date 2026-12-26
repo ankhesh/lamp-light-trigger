@@ -16,8 +16,22 @@ jobs:
     timeout-minutes: 4         # a normal run takes ~10 seconds
     steps:
       - uses: actions/checkout@v5
+      - name: Load last trigger time
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: state.json
+          key: lamp-state-${{ github.run_id }}
+          restore-keys: lamp-state-
       - name: Check outdoor light and trigger Alexa
         env:
           LIGHTS_ON_URL: ${{ secrets.LIGHTS_ON_URL }}
           LIGHTS_OFF_URL: ${{ secrets.LIGHTS_OFF_URL }}
         run: python3 lux_trigger.py   # Python 3.12 is preinstalled on the runner
+      - name: Save it for the next run
+        if: always()
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: state.json
+          key: lamp-state-${{ github.run_id }}-${{ github.run_attempt }}
